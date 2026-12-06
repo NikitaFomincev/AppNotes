@@ -3,6 +3,8 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:          # <-- ДОБАВИТЬ
+      contents: write     # <-- ДОБАВИТЬ
     steps:
       - uses: actions/checkout@v4
       
@@ -31,7 +33,6 @@ jobs:
       - name: Build with Gradle
         run: gradle assembleDebug --no-daemon --console=plain
         
-      # ЭТОТ БЛОК СОЗДАЕТ РЕЛИЗ НА GITHUB
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
