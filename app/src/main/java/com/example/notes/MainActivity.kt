@@ -14,8 +14,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.GridView
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,13 +26,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-// Модель данных
 data class Note(val id: String, val title: String, val text: String)
 
-// Хранилище
 class NotesStore(context: Context) {
     private val prefs = context.getSharedPreferences("notes", Context.MODE_PRIVATE)
-
     fun load(): List<Note> {
         val raw = prefs.getString("data", "[]") ?: "[]"
         val arr = JSONArray(raw)
@@ -43,7 +38,6 @@ class NotesStore(context: Context) {
             Note(o.getString("id"), o.getString("title"), o.getString("text"))
         }
     }
-
     fun save(notes: List<Note>) {
         val arr = JSONArray()
         notes.forEach { n ->
@@ -57,14 +51,9 @@ class NotesStore(context: Context) {
     }
 }
 
-// Палитра цветов из вашего примера
 val noteColors = listOf(
-    Color(0xFF424242), // Темно-серый
-    Color(0xFFFFFFFF), // Белый
-    Color(0xFFF57C00), // Оранжевый
-    Color(0xFF673AB7), // Фиолетовый
-    Color(0xFF009688), // Зеленый
-    Color(0xFF03A9F4)  // Голубой
+    Color(0xFF424242), Color(0xFFFFFFFF), Color(0xFFF57C00), 
+    Color(0xFF673AB7), Color(0xFF009688), Color(0xFF03A9F4)
 )
 
 class MainActivity : ComponentActivity() {
@@ -72,7 +61,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val store = NotesStore(this)
         setContent {
-            // Принудительно включаем темную тему
             MaterialTheme(colorScheme = darkColorScheme(background = Color(0xFF1E1E1E))) {
                 NotesScreen(store)
             }
@@ -80,14 +68,11 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotesScreen(store: NotesStore) {
     var notes by remember { mutableStateOf(store.load()) }
     var editing by remember { mutableStateOf<Note?>(null) }
     var showDialog by remember { mutableStateOf(false) }
-    
-    // Состояния для поиска и вида
     var searchQuery by remember { mutableStateOf("") }
     var isGridView by remember { mutableStateOf(false) }
 
@@ -106,7 +91,7 @@ fun NotesScreen(store: NotesStore) {
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Поиск заметок...") },
+                        placeholder = { Text("Поиск...") },
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(24.dp),
@@ -117,11 +102,11 @@ fun NotesScreen(store: NotesStore) {
                             unfocusedContainerColor = Color(0xFF333333)
                         )
                     )
-                    IconButton(onClick = { isGridView = !isGridView }) {
-                        Icon(
-                            if (isGridView) Icons.Filled.List else Icons.Filled.GridView,
-                            contentDescription = "Сменить вид",
-                            tint = Color.White
+                    // Вместо иконки теперь просто текстовая кнопка
+                    TextButton(onClick = { isGridView = !isGridView }) {
+                        Text(
+                            text = if (isGridView) "Список" else "Сетка", 
+                            color = Color.White
                         )
                     }
                 }
@@ -130,11 +115,9 @@ fun NotesScreen(store: NotesStore) {
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { editing = null; showDialog = true },
-                containerColor = Color(0xFF673AB7), // Фиолетовая кнопка как на фото
+                containerColor = Color(0xFF673AB7),
                 contentColor = Color.White
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = "Добавить")
-            }
+            ) { Icon(Icons.Filled.Add, contentDescription = "Добавить") }
         }
     ) { padding ->
         val filteredNotes = notes.filter { 
@@ -155,7 +138,7 @@ fun NotesScreen(store: NotesStore) {
                 items(filteredNotes, key = { it.id }) { note ->
                     NoteCard(
                         note = note, 
-                        isGridView = isGridView, // <-- ВОТ ЗДЕСЬ МЫ ПЕРЕДАЕМ ПЕРЕМЕННУЮ
+                        isGridView = isGridView,
                         onClick = { editing = note; showDialog = true }, 
                         onDelete = { persist(notes - note) }
                     )
@@ -182,17 +165,9 @@ fun NotesScreen(store: NotesStore) {
 }
 
 @Composable
-fun NoteCard(
-    note: Note, 
-    isGridView: Boolean, // <-- ДОБАВЛЯЕМ ПАРАМЕТР СЮДА
-    onClick: () -> Unit, 
-    onDelete: () -> Unit
-) {
-    // Выбираем цвет для карточки на основе ID
+fun NoteCard(note: Note, isGridView: Boolean, onClick: () -> Unit, onDelete: () -> Unit) {
     val colorIndex = note.id.hashCode().let { if (it < 0) -it else it } % noteColors.size
     val cardColor = noteColors[colorIndex]
-    
-    // Если цвет белый, текст делаем черным, иначе белым
     val textColor = if (cardColor == Color(0xFFFFFFFF)) Color.Black else Color.White
 
     Card(
@@ -216,7 +191,7 @@ fun NoteCard(
             Text(
                 text = note.text,
                 color = textColor.copy(alpha = 0.9f),
-                maxLines = if (isGridView) 4 else 2 // <-- ТЕПЕРЬ ЗДЕСЬ ВСЁ РАБОТАЕТ
+                maxLines = if (isGridView) 4 else 2
             )
         }
     }
