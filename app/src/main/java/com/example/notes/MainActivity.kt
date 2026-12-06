@@ -7,14 +7,12 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -73,8 +71,6 @@ fun NotesScreen(store: NotesStore) {
     var notes by remember { mutableStateOf(store.load()) }
     var editing by remember { mutableStateOf<Note?>(null) }
     var showDialog by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
-    var isGridView by remember { mutableStateOf(false) }
 
     fun persist(newNotes: List<Note>) {
         notes = newNotes
@@ -82,64 +78,26 @@ fun NotesScreen(store: NotesStore) {
     }
 
     Scaffold(
-        topBar = {
-            Column(modifier = Modifier.background(Color(0xFF1E1E1E))) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = { Text("Поиск...") },
-                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color.Transparent,
-                            unfocusedBorderColor = Color.Transparent,
-                            focusedContainerColor = Color(0xFF333333),
-                            unfocusedContainerColor = Color(0xFF333333)
-                        )
-                    )
-                    // Вместо иконки теперь просто текстовая кнопка
-                    TextButton(onClick = { isGridView = !isGridView }) {
-                        Text(
-                            text = if (isGridView) "Список" else "Сетка", 
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-        },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { editing = null; showDialog = true },
-                containerColor = Color(0xFF673AB7),
-                contentColor = Color.White
-            ) { Icon(Icons.Filled.Add, contentDescription = "Добавить") }
+                containerColor = Color(0xFF673AB7)
+            ) { Icon(Icons.Filled.Add, contentDescription = "Добавить", tint = Color.White) }
         }
     ) { padding ->
-        val filteredNotes = notes.filter { 
-            it.title.contains(searchQuery, ignoreCase = true) || it.text.contains(searchQuery, ignoreCase = true) 
-        }
-
-        if (filteredNotes.isEmpty()) {
+        if (notes.isEmpty()) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                 Text("Нет заметок", color = Color.Gray)
             }
         } else {
-            LazyVerticalGrid(
-                columns = if (isGridView) GridCells.Fixed(2) else GridCells.Fixed(1),
-                modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(filteredNotes, key = { it.id }) { note ->
+                items(notes, key = { it.id }) { note ->
                     NoteCard(
-                        note = note, 
-                        isGridView = isGridView,
-                        onClick = { editing = note; showDialog = true }, 
+                        note = note,
+                        onClick = { editing = note; showDialog = true },
                         onDelete = { persist(notes - note) }
                     )
                 }
@@ -165,7 +123,7 @@ fun NotesScreen(store: NotesStore) {
 }
 
 @Composable
-fun NoteCard(note: Note, isGridView: Boolean, onClick: () -> Unit, onDelete: () -> Unit) {
+fun NoteCard(note: Note, onClick: () -> Unit, onDelete: () -> Unit) {
     val colorIndex = note.id.hashCode().let { if (it < 0) -it else it } % noteColors.size
     val cardColor = noteColors[colorIndex]
     val textColor = if (cardColor == Color(0xFFFFFFFF)) Color.Black else Color.White
@@ -184,15 +142,11 @@ fun NoteCard(note: Note, isGridView: Boolean, onClick: () -> Unit, onDelete: () 
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onDelete, modifier = Modifier.size(24.dp)) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Удалить", tint = textColor.copy(alpha = 0.7f))
+                    Icon(Icons.Filled.Delete, contentDescription = "Удалить", tint = textColor.copy(alpha = 0.5f))
                 }
             }
             Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = note.text,
-                color = textColor.copy(alpha = 0.9f),
-                maxLines = if (isGridView) 4 else 2
-            )
+            Text(text = note.text, color = textColor.copy(alpha = 0.8f), maxLines = 3)
         }
     }
 }
@@ -207,9 +161,9 @@ fun NoteDialog(initial: Note?, onDismiss: () -> Unit, onSave: (String, String) -
         title = { Text(if (initial == null) "Новая заметка" else "Редактировать") },
         text = {
             Column {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Заголовок") }, singleLine = true)
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text("Заголовок") })
                 Spacer(Modifier.height(8.dp))
-                OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Текст") }, minLines = 3)
+                OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Текст") })
             }
         },
         confirmButton = { TextButton(onClick = { onSave(title, text) }) { Text("Сохранить") } },
