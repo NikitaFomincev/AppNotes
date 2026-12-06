@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application
-        <application
-    android:label="Заметки"
-    android:icon="@drawable/ic_launcher_foreground"
-    android:theme="@style/Theme.Notes">
+        android:label="Заметки"
+        android:icon="@drawable/ic_launcher_foreground"
         android:theme="@style/Theme.Notes">
         <activity
             android:name=".MainActivity"
