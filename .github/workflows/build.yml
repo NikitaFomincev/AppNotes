@@ -17,13 +17,17 @@ jobs:
         with:
           gradle-version: '8.7'
           
+      - name: Check Android SDK Path
+        run: echo "ANDROID_HOME is $ANDROID_HOME"
+          
       - name: Create local.properties
         run: echo "sdk.dir=$ANDROID_HOME" > local.properties
           
       - name: Build with Gradle
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleDebug --no-daemon --stacktrace --info
         
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Notes-APK
           path: app/build/outputs/apk/debug/app-debug.apk
