@@ -18,7 +18,13 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -216,20 +222,20 @@ fun MainScreen(
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(24.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color.Transparent,
-                            unfocusedBorderColor = Color.Transparent,
-                            focusedContainerColor = Color(0xFF333333),
-                            unfocusedContainerColor = Color(0xFF333333)
+                            focusedBorderColor = Color.Transparent, unfocusedBorderColor = Color.Transparent,
+                            focusedContainerColor = Color(0xFF333333), unfocusedContainerColor = Color(0xFF333333)
                         )
                     )
-                    IconButton(onClick = { isGridView = !isGridView }) {
-                        Icon(if (isGridView) Icons.Filled.List else Icons.Filled.GridView, "Сменить вид", tint = Color.White)
+                    
+                    TextButton(onClick = { isGridView = !isGridView }) {
+                        Text(if (isGridView) "Список" else "Сетка", color = Color.White, fontWeight = FontWeight.Bold)
                     }
-                    IconButton(onClick = { 
+                    
+                    TextButton(onClick = { 
                         updateStatus = "Проверка обновлений..."
                         checkForUpdates(context) { status -> updateStatus = status } 
                     }) {
-                        Icon(Icons.Filled.Refresh, "Обновить", tint = Color.White)
+                        Text("Обновить", color = Color(0xFF673AB7), fontWeight = FontWeight.Bold)
                     }
                 }
             }
