@@ -34,4 +34,3 @@ dependencies {
     implementation("androidx.compose.foundation:foundation") // <-- ДОБАВИТЬ
     implementation("androidx.compose.material:material-icons-core")
 }
-}
