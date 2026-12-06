@@ -153,7 +153,12 @@ fun NotesScreen(store: NotesStore) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(filteredNotes, key = { it.id }) { note ->
-                    NoteCard(note, onClick = { editing = note; showDialog = true }, onDelete = { persist(notes - note) })
+                    NoteCard(
+                        note = note, 
+                        isGridView = isGridView, // <-- ВОТ ЗДЕСЬ МЫ ПЕРЕДАЕМ ПЕРЕМЕННУЮ
+                        onClick = { editing = note; showDialog = true }, 
+                        onDelete = { persist(notes - note) }
+                    )
                 }
             }
         }
@@ -177,8 +182,13 @@ fun NotesScreen(store: NotesStore) {
 }
 
 @Composable
-fun NoteCard(note: Note, onClick: () -> Unit, onDelete: () -> Unit) {
-    // Выбираем цвет для карточки на основе ID (чтобы цвета не менялись при перезапуске)
+fun NoteCard(
+    note: Note, 
+    isGridView: Boolean, // <-- ДОБАВЛЯЕМ ПАРАМЕТР СЮДА
+    onClick: () -> Unit, 
+    onDelete: () -> Unit
+) {
+    // Выбираем цвет для карточки на основе ID
     val colorIndex = note.id.hashCode().let { if (it < 0) -it else it } % noteColors.size
     val cardColor = noteColors[colorIndex]
     
@@ -206,7 +216,7 @@ fun NoteCard(note: Note, onClick: () -> Unit, onDelete: () -> Unit) {
             Text(
                 text = note.text,
                 color = textColor.copy(alpha = 0.9f),
-                maxLines = if (isGridView) 4 else 2
+                maxLines = if (isGridView) 4 else 2 // <-- ТЕПЕРЬ ЗДЕСЬ ВСЁ РАБОТАЕТ
             )
         }
     }
